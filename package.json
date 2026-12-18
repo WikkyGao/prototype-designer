@@ -1,9 +1,9 @@
 {
   "name": "prototype-designer",
   "displayName": "页面设计技能（pen.dev / Axure / Figma；OpenDesign planned）",
-  "version": "5.7.0",
-  "description": "页面设计编排 Skill：先检查 PRD、标准控件库与设计规范，再确认产出形态（原生设计文件 + HTML 或仅 HTML）；原生工具由本 Skill 询问 Pen / Axure / Figma（OpenDesign planned）。采用编排层 + 适配器架构，HTML 原型外壳分 A 顶部导航 / B 三栏标注评审 / C 直出三种变体，首次询问并记住选择；配色与字体由项目令牌区按项目前端/UI 规范注入，不绑定视觉预设；Axure 子技能前置第三方工具风险告知；墨刀（Modao）官方生成型 MCP 适配器异步产出单文件 HTML（continue_task 迭代）；原型内嵌 prototype-manifest，页面/交互可被原型转前端直接解析",
-  "description_en": "Page design skill for pen.dev, Axure, Figma and Modao (MockingBot) — CLI-first for speed, MCP execute for fine-grained control, browser for web-to-design, zee-rp for native Axure .rp (third-party tool risk disclosed up front), Figma Remote MCP for cloud files, Modao generative MCP for async single-file HTML; HTML prototype shells come in three variants (A top-nav / B three-column annotate / C direct) with first-run confirmation and project-level memory, all visuals driven by project tokens",
+  "version": "5.8.0",
+  "description": "页面设计编排 Skill：先检查 PRD、标准控件库与设计规范，再确认产出形态（原生设计文件 + HTML 或仅 HTML）；原生工具由本 Skill 询问 Pen / Axure / Figma（OpenDesign planned）。采用编排层 + 适配器架构，HTML 原型外壳分 A 顶部导航 / B 三栏标注评审 / C 直出三种变体，首次询问并记住选择；配色与字体由项目令牌区按项目前端/UI 规范注入，不绑定视觉预设；Axure 子技能前置第三方工具风险告知；墨刀（Modao）官方生成型 MCP 适配器异步产出单文件 HTML（continue_task 迭代）；原型内嵌 prototype-manifest，页面/交互可被原型转前端直接解析 HTML 原型交付后可按用户确认经本机已授权连接器发布/更新到飞书（妙搭应用 + 云盘存档双轨）或腾讯文档 AIPage；连接器接口列目录供用户选择，publishRecords 支持原地更新、链接不变。",
+  "description_en": "Page design skill for pen.dev, Axure, Figma and Modao (MockingBot) — CLI-first for speed, MCP execute for fine-grained control, browser for web-to-design, zee-rp for native Axure .rp (third-party tool risk disclosed up front), Figma Remote MCP for cloud files, Modao generative MCP for async single-file HTML; HTML prototype shells come in three variants (A top-nav / B three-column annotate / C direct) with first-run confirmation and project-level memory, all visuals driven by project tokens After HTML delivery, the user may publish/update the prototype via local authorised connectors to Feishu (Miaoda HTML app + Drive archive) or Tencent Docs AIPage; connector APIs list directories for the user to choose and publishRecords enables in-place updates that keep the same URL.",
   "author": "WikkyGao",
   "license": "MIT",
   "type": "module",
@@ -22,14 +22,17 @@
     "ui",
     "prototype",
     "page-design",
-    "adapter"
+    "adapter",
+    "feishu",
+    "tencent-docs",
+    "cloud-publishing"
   ],
   "engines": {
     "atomcode": ">=1.0.0",
     "node": ">=18"
   },
   "scripts": {
-    "test": "echo \"No npm tests; see @pen.dev/cli for runtime\" && exit 0",
+    "test": "node --test scripts/cloud-publish.test.mjs scripts/skill-consistency.test.mjs",
     "preflight:axure": "node adapters/axure/scripts/axure-preflight.mjs --mode cli",
     "preflight:axure:gui": "node adapters/axure/scripts/axure-preflight.mjs --mode gui"
   },
@@ -54,7 +57,10 @@
       "网页转设计",
       "墨刀设计",
       "墨刀原型",
-      "MockingBot"
+      "MockingBot",
+      "原型上云",
+      "发布原型到飞书",
+      "发布原型到腾讯文档"
     ],
     "formats": [
       ".pen",
@@ -74,9 +80,24 @@
     "HTML 原型外壳变体：A 顶部导航 / B 三栏标注评审 / C 直出（首次询问 + 项目级记忆）",
     "项目令牌区注入：配色/字体按项目前端与 UI 规范，中性默认兜底，无明暗切换",
     "Axure 子技能前置 zee-rp 第三方工具风险告知；接管 GUI 前通知用户",
-    "墨刀（Modao）适配器：官方生成型 MCP，query 翻译 → generate_html 异步生成 → continue_task 迭代"
+    "墨刀（Modao）适配器：官方生成型 MCP，query 翻译 → generate_html 异步生成 → continue_task 迭代",
+    "原型 HTML 云端发布（飞书 / 腾讯文档）",
+    "飞书双轨：妙搭应用 + 云盘 HTML 存档",
+    "腾讯文档 AIPage 发布与更新",
+    "publishRecords 项目级发布记录；连接器接口列目录供用户选择"
   ],
   "changelog": [
+    {
+      "version": "5.8.0",
+      "date": "2026-12-18",
+      "changes": [
+        "新增 §9.5 原型 HTML 云端发布（飞书 / 腾讯文档）：交付时询问、用户同意才发布",
+        "飞书双轨：妙搭 HTML 应用（可交互）+ 所选云盘文件夹 HTML 存档；同 app_id / file_token 原地更新",
+        "腾讯文档 AIPage 导入与移动到所选首页文件夹；更新走 aicanvas.reimport_page（待实测）",
+        "连接器接口列目录供用户逐层选择，每次问新建还是更新；publishRecords 记录与回执",
+        "新增 references/cloud-publishing.md、scripts/cloud-publish.mjs + 测试；配置与 DesignResult 可选字段"
+      ]
+    },
     {
       "version": "5.7.0",
       "date": "2026-11-13",

@@ -35,9 +35,14 @@ prototype-designer/
 ├── adapters.json
 ├── references/
 │   ├── design-contract.md
+│   ├── cloud-publishing.md
 │   ├── prototype-generation.md
 │   ├── html-only-mode.md
 │   └── ...
+├── scripts/
+│   ├── cloud-publish.mjs
+│   ├── cloud-publish.test.mjs
+│   └── skill-consistency.test.mjs
 └── adapters/
     ├── pen/
     │   ├── SKILL.md
@@ -264,6 +269,18 @@ prototype-designer/
 结构通过不得写成预览通过；未完成的层级必须保留 `not_run` 并写入 `limitations`。
 
 Figma 的 `files.native` 是云端文件 URL，不是本地 `.fig` 路径；同时用 `files.nativeRef` 记录 `provider:"figma"` 与 `fileKey`。没有真实 `file_key` 时不得伪造 URL。
+
+### 6.1 云端发布（可选，v5.8.0）
+
+HTML 交付后，可按 §9.5 执行飞书 / 腾讯文档的云发布；发布不改变 `DesignResult` 的既有字段。若执行了发布，可在 DesignResult 中追加可选字段：
+
+| 字段 | 说明 |
+|---|---|
+| `publish.status` | `ok` / `partial` / `blocked` |
+| `publish.recordIds` | 本次写入的 `.prototype-designer.json` 中 `publishRecords[].id` 列表 |
+| `publish.receipt` | 面向用户的发布回执（含平台、载体、新建或更新、URL） |
+
+发布规则、连接器前检、目录选择与原地更新见 [cloud-publishing.md](cloud-publishing.md)。`publish` 缺省即视为未发布，不得推断或伪造已发布。
 
 ## 7. 调用流程
 

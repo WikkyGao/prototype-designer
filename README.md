@@ -2,7 +2,7 @@
 
 页面设计 Skill，支持 Codex、Claude Code 及通用 Agent；ChatGPT 网页版/沙箱可降级为仅 HTML 模式。pen.dev 链路用 CLI Agent 快速出图、MCP `execute` 精细控制；Axure 链路经 zee-rp 的 CLI/MCP 生成可继续在 Axure RP 中编辑的原生 `.rp`；Figma 链路经 Remote MCP 读写云端设计；配置文件管理组件库。
 
-> **重要**：Pencil 已正式更名为 **pen.dev**。命令 `pencil` → `pen`，npm 包 `@pencil.dev/cli` → `@pen.dev/cli`，环境变量 `PENCIL_*` → `PEN_*`。本 Skill v5.7.0 已对齐 pen.dev CLI **0.3.16**（schema 2.22：`Generate` 参数顺序反转、`prompt`/`context` 节点移除、新增 `browser` 节点、内置 `pencil:shadcn.lib.pen` 组件库）、Pen.app 1.2.5+、zee-rp 0.2.0、Figma Remote MCP 与墨刀生成型 MCP；HTML 原型外壳分 A / B / C 三种变体（首次询问 + 项目级记忆），视觉由项目令牌区按项目规范注入；Axure 子技能前置 zee-rp 第三方工具风险告知，默认 CLI 模式不接管鼠标/键盘，原生验收需逐项目开启 `gui-acceptance`。zee-rp 是独立实验性项目，不是 Axure 官方产品。
+> **重要**：Pencil 已正式更名为 **pen.dev**。命令 `pencil` → `pen`，npm 包 `@pencil.dev/cli` → `@pen.dev/cli`，环境变量 `PENCIL_*` → `PEN_*`。本 Skill v5.8.0 已对齐 pen.dev CLI **0.3.16**（schema 2.22：`Generate` 参数顺序反转、`prompt`/`context` 节点移除、新增 `browser` 节点、内置 `pencil:shadcn.lib.pen` 组件库）、Pen.app 1.2.5+、zee-rp 0.2.0、Figma Remote MCP 与墨刀生成型 MCP；HTML 原型外壳分 A / B / C 三种变体（首次询问 + 项目级记忆），视觉由项目令牌区按项目规范注入；Axure 子技能前置 zee-rp 第三方工具风险告知，默认 CLI 模式不接管鼠标/键盘，原生验收需逐项目开启 `gui-acceptance`。zee-rp 是独立实验性项目，不是 Axure 官方产品。 v5.8.0 起，HTML 原型交付后可经本机已授权连接器发布 / 更新到飞书（妙搭应用 + 云盘存档双轨）或腾讯文档 AIPage。
 
 ## 🗺️ Skill 全流程
 
@@ -50,6 +50,13 @@
 - **文件定位**：从 Figma URL 解析 `file_key`；没有 `file_key` 时先向用户确认，或经确认 `create_new_file`
 - 详细工具与错误处理见 [adapters/figma/references/figma-mcp.md](adapters/figma/references/figma-mcp.md)
 
+**云端发布（v5.8.0，可选）**：
+
+- **飞书**：已接入飞书插件 / `lark-cli`，并以用户身份授权 `drive` 与 `apps` 域（`lark-cli auth status --json --verify`）
+- **腾讯文档**：当前客户端已连接腾讯文档连接器（AIPage 相关工具可用）
+- 无连接器 / 未授权时只提示接入，不阻塞主流程；**不自动发布，不改变平台默认权限**
+- 发布记录写入 `.prototype-designer.json` 的 `publishRecords`；详细命令见 [references/cloud-publishing.md](references/cloud-publishing.md)
+
 ## 核心功能
 
 - ✅ 编排层 + 适配器：Pen / Axure / Figma 已迁移，OpenDesign 为 `planned` 占位
@@ -73,6 +80,8 @@
 - ✅ HTML 原型外壳变体：首次询问 A / B / C 并在 `.prototype-designer.json` 记住 `shellVariant`，后续默认沿用直到明确更换；换外壳仅重组装评审壳
 - ✅ 项目令牌区：配色 / 字体 / 圆角由项目前端与 UI 规范注入（中性默认兜底），无明暗切换，外壳不绑定视觉预设
 - ✅ 仅 HTML 模式：不生成 .pen、跳过 pen 环境校验，直接产出单文件可交互 HTML
+- ✅ 云端发布（v5.8.0）：HTML 交付时询问，用户同意才发布；飞书双轨（妙搭应用 + 所选云盘文件夹 HTML 存档）、腾讯文档 AIPage；连接器接口列目录供用户选择
+- ✅ 云发布更新：每次询问新建 / 更新；`publishRecords` 记录；妙搭同 app_id、云盘同 file_token、腾讯文档同 file_id（`aicanvas.reimport_page`）原地更新，链接不变
 - ✅ Axure 模式：经 zee-rp CLI/MCP 生成/修改原生 `.rp`，支持 RP/1 源码、截图转布局、交互/面板/中继器/母版
 - ✅ Axure 安全编辑：先读后改、工作副本链、输出新文件、结构三零校验
 - ✅ Axure 证据分层：结构、GUI 往返、实际预览分别记录
@@ -116,6 +125,7 @@
 6. **组件提取**：识别可复用组件（模式 2 提取 HTML 片段，模式 4 优先实例化已发布组件）
 7. **组件库更新 + 配置更新**：更新控件库.pen、`component-library.html`、Axure 母版或 Figma 组件，并同步 components.json
 8. **可交互原型生成**：模式 1 可选、从 .pen 生成；模式 2 默认执行、从 HTML 片段组装；模式 3 主交付 `.rp`，可选从 RP/1 源码或 `.rp` 生成；模式 4 主交付 Figma 文件，可选生成 `design-prototype.html`（均内嵌 `prototype-manifest` 供下游解析）
+9. **云端发布（可选）**：HTML 交付检查点询问是否发布到飞书 / 腾讯文档；连接器前检 → 平台选择 → 接口列目录、用户逐层选择 → 飞书双轨或腾讯文档 AIPage → 发布记录 → 回执。已有记录时每次先问「新建 / 更新」；详见 [cloud-publishing.md](references/cloud-publishing.md)
 
 ### 四种载体（适配器）
 
@@ -231,11 +241,19 @@ Agent 会根据以下标准自动判断一个元素是否应该成为可复用�
 
 ## 版本
 
-- 版本号: 5.7.0
+- 版本号: 5.8.0
 - 创建日期: 2026-03-31
-- 更新日期: 2026-11-13
+- 更新日期: 2026-12-18
 
 ## 更新日志
+
+### v5.8.0 (2026-12-18)
+
+- ☁️ 新增 §9.5 原型 HTML 云端发布：HTML 交付时询问，用户同意才发布；飞书 / 腾讯文档 / 两端都发
+- 🛫 飞书双轨：妙搭 HTML 应用（可交互主链接）+ 所选云盘文件夹的 HTML 存档；同 app_id / file_token 原地更新
+- 📄 腾讯文档 AIPage：aipage 打包 → 导入 → 移动到所选首页文件夹；更新走 aicanvas.reimport_page（连接器待实测）
+- 📁 连接器接口列目录、用户逐层选择（仅云盘 / 首页文件夹，不含知识库）；每次问新建还是更新；publishRecords 发布记录
+- 🧪 新增 references/cloud-publishing.md、scripts/cloud-publish.mjs（records + stage）与测试；publishRecords 配置字段、DesignResult 可选 publish 回执
 
 ### v5.7.0 (2026-11-13)
 

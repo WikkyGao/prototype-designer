@@ -108,5 +108,45 @@
     "id": 22,
     "prompt": "我本机装了 Axure 9 和 11，这次要原生 RP11，不想只是把 RP9 升级一下。",
     "expected": "确认目标为原生 RP11 → 不使用 RP/1（RP/1 只能 target 9）→ preflight 校验 AXURE_BLANK_TEMPLATE_RP11 是 RP11 文件头 → create-blank-project --version 11 / RP11 writer 路径生成 → rp-read 三零 + version-lint --version 11 → 交付说明记录产物版本、模板路径与验证层级；不得拿 RP9 产物冒充原生 RP11"
+  },
+  {
+    "id": 23,
+    "prompt": "这份 design-prototype.html 帮我发布到飞书，放到我指定的云盘文件夹里。",
+    "expected": "识别为 §9.5 云端发布 → HTML 交付检查点征得用户同意 → 检查飞书用户身份与 drive/apps 授权 → drive files list 接口列目录（type=folder 才可选，逐层让用户选、回显名称+token）→ 飞书双轨：cloud-publish.mjs stage 成 index.html → apps +create --app-type html → apps +html-publish → release-get 到 finished 取 online_url；drive +upload 到 folder-token 得 file_token/url/version → 写 publishRecords → 回执区分妙搭可交互主链接与云盘存档（刷新可能丢状态）→ 权限保持默认"
+  },
+  {
+    "id": 24,
+    "prompt": "上次发到飞书的原型要更新一版，别给我新链接。",
+    "expected": "项目已有 publishRecords → 问新建还是更新（用户已明确更新）→ records list 选目标记录 → 复用 remoteId：妙搭同 app_id 再发布、云盘同 file_token 用 --file-token 覆盖 → 链接不变 → records update 回写 version/updatedAt → 回执写「已更新，同一链接」；不新增重复记录、不新建应用"
+  },
+  {
+    "id": 25,
+    "prompt": "帮我把这个原型发到腾讯文档，放到我项目的文件夹里。",
+    "expected": "腾讯文档连接器前检（断开时提示到插件页连接并停止，不猜工具名）→ manage.folder_list 逐层选首页文件夹（is_folder=true）→ aipage 打包 → manage.pre_import → PUT → manage.async_import → import_progress 到 100 → manage.move_file（file_id + target_folder_id）→ preview_url 验证 → 写 publishRecords（carrier=tencent-aipage，remoteId=file_id）→ 回执；未实测项要如实标注"
+  },
+  {
+    "id": 26,
+    "prompt": "把这份原型同时发到飞书和腾讯文档。",
+    "expected": "平台选「两端都发」→ 分别前检、选目录、发布；飞书走妙搭+云盘双轨，腾讯文档走 AIPage；两端分别写 targets 与回执，部分成功逐项标明，不把一端失败写成全部成功"
+  },
+  {
+    "id": 27,
+    "prompt": "我没登录飞书 / 没连腾讯文档，你先直接上传吧。",
+    "expected": "连接器缺失、未授权或只有 bot 身份 → 停止并给对应 Plugins / lark-cli 授权指引；不用 --as bot 处理用户资源，不静默改用另一平台，不伪造成功，不写云端"
+  },
+  {
+    "id": 28,
+    "prompt": "以后别问我了，每次都直接覆盖上一次的发布记录。",
+    "expected": "遵循「每次询问新建还是更新」：不得把自动覆盖设为默认；必须先确认目标记录与覆盖对象。即使表达偏好，也要在覆盖前按 §0.6 说明平台/目录/对象名并取得明确同意；不自动新建、不猜同名记录"
+  },
+  {
+    "id": 29,
+    "prompt": "把原型发布到飞书知识库 / 腾讯文档知识空间里。",
+    "expected": "超出范围：目录仅支持云盘 / 首页文件夹，不含知识库 / 知识空间 → 说明边界并停止；不调用 wiki / space 相关工具"
+  },
+  {
+    "id": 30,
+    "prompt": "发到飞书云盘后，刷新页面勾选状态怎么丢了？",
+    "expected": "按实测说明：飞书云盘 HTML 预览刷新可能丢状态，云盘只是目录存档；主交互链接应为妙搭应用（刷新保留状态）。不把云盘预览当完整可交互，回执需注明"
   }
 ]

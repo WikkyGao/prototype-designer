@@ -1,9 +1,9 @@
 {
   "name": "prototype-designer",
   "display_name": "页面设计技能（pen.dev / Axure / Figma；OpenDesign planned）",
-  "version": "5.7.0",
-  "description": "页面设计编排 Skill，采用编排层 + 适配器架构。支持 pen.dev、Axure、Figma 与墨刀（Modao）：进入设计前检查 PRD、标准控件库与设计规范，再确认产出形态「原生设计文件 + HTML」或「仅 HTML」；原生工具由本 Skill 询问 Pen / Axure / Figma（OpenDesign 为 planned 占位，当前禁用）。Pen/Axure/Figma 的完整细节分别位于 adapters/pen、adapters/axure 与 adapters/figma；Axure 子技能进入前先告知 zee-rp 第三方工具风险；默认 CLI 模式不接管鼠标/键盘，仅在逐项目开启 gui-acceptance 并确认后才操作 Axure GUI。生成 HTML 原型时首次询问外壳变体（A 顶部导航 / B 三栏标注评审 / C 直出）并写入项目级配置，后续默认沿用直到用户明确更换；配色与字体由项目令牌区按项目前端/UI 规范注入，不绑定视觉预设。原型输出携带 #prototype-manifest + data-page/data-route/data-context，便于原型转前端解析。",
-  "description_en": "Page design orchestration skill with an orchestrator + adapter architecture. Supports pen.dev, Axure, Figma and Modao (MockingBot): checks PRD, component library and design spec, then confirms native + HTML or HTML-only; the native tool is chosen here (Pen / Axure / Figma, with OpenDesign planned and disabled). Adapter details live in adapters/pen, adapters/axure and adapters/figma; the Axure adapter discloses third-party zee-rp tool risk before any work; its default CLI mode never takes over mouse or keyboard, and GUI access requires per-project opt-in and confirmation. HTML prototypes ask for a shell variant once (A top-nav / B three-column annotate / C direct), remember it in project config, and apply it until explicitly changed; all visuals are driven by project tokens instead of bundled presets.",
+  "version": "5.8.0",
+  "description": "页面设计编排 Skill，采用编排层 + 适配器架构。支持 pen.dev、Axure、Figma 与墨刀（Modao）：进入设计前检查 PRD、标准控件库与设计规范，再确认产出形态「原生设计文件 + HTML」或「仅 HTML」；原生工具由本 Skill 询问 Pen / Axure / Figma（OpenDesign 为 planned 占位，当前禁用）。Pen/Axure/Figma 的完整细节分别位于 adapters/pen、adapters/axure 与 adapters/figma；Axure 子技能进入前先告知 zee-rp 第三方工具风险；默认 CLI 模式不接管鼠标/键盘，仅在逐项目开启 gui-acceptance 并确认后才操作 Axure GUI。生成 HTML 原型时首次询问外壳变体（A 顶部导航 / B 三栏标注评审 / C 直出）并写入项目级配置，后续默认沿用直到用户明确更换；配色与字体由项目令牌区按项目前端/UI 规范注入，不绑定视觉预设。原型输出携带 #prototype-manifest + data-page/data-route/data-context，便于原型转前端解析。 HTML 原型交付后可按用户确认经本机已授权连接器发布/更新到飞书（妙搭应用 + 云盘存档双轨）或腾讯文档 AIPage：目录由连接器接口列出供用户选择，项目级 publishRecords 支持原地更新且保持链接不变。",
+  "description_en": "Page design orchestration skill with an orchestrator + adapter architecture. Supports pen.dev, Axure, Figma and Modao (MockingBot): checks PRD, component library and design spec, then confirms native + HTML or HTML-only; the native tool is chosen here (Pen / Axure / Figma, with OpenDesign planned and disabled). Adapter details live in adapters/pen, adapters/axure and adapters/figma; the Axure adapter discloses third-party zee-rp tool risk before any work; its default CLI mode never takes over mouse or keyboard, and GUI access requires per-project opt-in and confirmation. HTML prototypes ask for a shell variant once (A top-nav / B three-column annotate / C direct), remember it in project config, and apply it until explicitly changed; all visuals are driven by project tokens instead of bundled presets. After HTML delivery, the user may publish or update the prototype through local authorised connectors to Feishu (Miaoda HTML app + Drive archive) or Tencent Docs AIPage: connector APIs list directories for the user to choose, and project-level publishRecords supports in-place updates that keep the same URL.",
   "author": {
     "name": "WikkyGao",
     "email": "",
@@ -28,7 +28,9 @@
     "page-design",
     "component-library",
     "prototype",
-    "mcp"
+    "mcp",
+    "feishu",
+    "tencent-docs"
   ],
   "triggers": [
     "Pencil设计",
@@ -47,7 +49,10 @@
     "网页转设计",
     "墨刀设计",
     "墨刀原型",
-    "MockingBot"
+    "MockingBot",
+    "原型上云",
+    "发布原型到飞书",
+    "发布原型到腾讯文档"
   ],
   "platform": "atomcode",
   "min_agent_version": "1.0.0",
@@ -118,7 +123,9 @@
       "python": ">= 3.10（模式 3，激活 venv）",
       "Axure RP": "RP9 / RP11（模式 3，需本机空白模板）",
       "Figma MCP": "接入 https://mcp.figma.com/mcp；写操作需 Full/Dev 席位",
-      "墨刀 MCP": "接入 https://modao.cc/agent-py/ai/mcp（OAuth 或 modao-token）；需要账号权益/配额"
+      "墨刀 MCP": "接入 https://modao.cc/agent-py/ai/mcp（OAuth 或 modao-token）；需要账号权益/配额",
+      "飞书连接器（lark-cli）": "可选：云发布-飞书；用户身份授权 drive + apps 域（lark-cli auth status / login）",
+      "腾讯文档连接器": "可选：云发布-腾讯文档；连接器授权后可用（AIPage 相关工具）"
     }
   },
   "features": [
@@ -146,9 +153,27 @@
     "Figma 席位探测、只读降级与 figma-use 写前加载",
     "组件与变量复用（Figma library / variables）",
     "编排层 + 适配器架构（Pen / Axure / Figma，OpenDesign planned）",
-    "T8 只决定原生/HTML，具体工具由本 Skill 询问"
+    "T8 只决定原生/HTML，具体工具由本 Skill 询问",
+    "原型 HTML 云端发布（飞书 / 腾讯文档）：交付时询问，用户同意才发布",
+    "飞书双轨：妙搭 HTML 应用（可交互）+ 所选云盘文件夹 HTML 存档",
+    "腾讯文档 AIPage：本地 HTML 上云并移动到所选首页文件夹",
+    "连接器接口列目录供用户选择；每次询问新建或更新",
+    "publishRecords 项目级发布记录：同 app_id / file_token / file_id 原地更新，链接不变",
+    "跨客户端连接器探测与授权前检：未连接或未授权明确提示，不静默降级"
   ],
   "changelog": [
+    {
+      "version": "5.8.0",
+      "date": "2026-12-18",
+      "changes": [
+        "新增 §9.5 原型 HTML 云端发布：HTML 交付时询问，用户同意才发布；平台可选飞书 / 腾讯文档 / 两端",
+        "飞书双轨：妙搭 HTML 应用（可交互主链接）+ 所选云盘文件夹的 HTML 存档；支持同 app_id / file_token 原地更新",
+        "腾讯文档 AIPage：aipage 打包 → 导入 → 移动到所选首页文件夹；更新走 aicanvas.reimport_page（待连接器实测）",
+        "连接器接口列目录供用户逐层选择（仅云盘 / 首页文件夹，不含知识库）；每次询问新建或更新，更新目标从本项目 publishRecords 选",
+        "新增 references/cloud-publishing.md、scripts/cloud-publish.mjs（records add/update/list + HTML stage 预检）与测试",
+        "新增 publishRecords 可选配置字段；DesignResult 可选 publish 回执；跨客户端连接器探测与授权前检"
+      ]
+    },
     {
       "version": "5.7.0",
       "date": "2026-11-13",

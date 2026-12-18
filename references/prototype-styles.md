@@ -31,6 +31,8 @@
 }
 ```
 
+`publishRecords` 是 v5.8.0 新增的可选字段，不影响旧配置解析。
+
 | 字段 | 必填 | 说明 |
 |---|---|---|
 | `schemaVersion` | 是 | 固定 `"1.0"` |
@@ -38,6 +40,7 @@
 | `tokensSource` | 否 | 令牌来源说明（规范文件列表或 `neutral default`） |
 | `styleConfirmedAt` | 是 | 用户首次确认外壳的时间 |
 | `updatedAt` | 是 | 最近一次更新时间 |
+| `publishRecords` | 否 | v5.8.0 云发布记录数组（可选）；结构、校验与更新规则见 [cloud-publishing.md](cloud-publishing.md) §七。由 `scripts/cloud-publish.mjs records ...` 维护，不覆盖其他配置字段 |
 
 兼容说明：v5.2 的 `prototypeStyle`（project / editorial-ink）不再使用。读到旧配置时：`project` → 写入 `shellVariant: "A"`；`editorial-ink` → 提示用户视觉预设已下线，按 §2.2 重新询问外壳并写 `shellVariant`，视觉统一改用项目令牌。
 

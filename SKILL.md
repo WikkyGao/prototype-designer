@@ -3,11 +3,11 @@ name: prototype-designer
 slug: prototype-designer
 displayName: prototype-designer
 
-version: 5.7.0
-description: 页面设计 Skill，支持 pen.dev（原 Pencil）、Axure 与 Figma。可创建/修改 .pen、管理组件库、生成可交互 HTML 原型；也可经 zee-rp 的 CLI/MCP 生成和修改可在 Axure RP 中继续编辑的原生 .rp；或通过 Figma Remote MCP 读取/创建云端设计（写操作需 Full/Dev 席位，只读席位自动降级）。进入设计前先检查 PRD.md、标准控件库与设计规范（design.md、tokens.json、variables.css、UI Design.pen/rp/html 或 Figma 文件），已有资产强制复用，缺失则询问或建默认并标注「默认值待确认」。随后确认产出形态：「原生设计文件 + 可交互 HTML」或「仅 HTML」；选择原生后再由本 Skill 询问 Pen / Axure / Figma / 墨刀 Modao（OpenDesign planned，当前禁用）。（仅 HTML 跳过原生工具环境校验，但保留 PRD/控件库/设计规范/组件库流程）。生成 HTML 原型时首次询问外壳变体（A 顶部导航 / B 三栏标注评审 / C 直出）并记住选择，后续默认沿用直到用户明确更换；配色与字体由项目令牌区按项目前端/UI 规范注入，不绑定视觉预设。Axure 子技能进入前先告知 zee-rp 第三方工具风险，默认 CLI 模式不接管鼠标/键盘，原生验收需逐项目开启 gui-acceptance；墨刀子技能经官方生成型 MCP 异步产出单文件 HTML（continue_task 迭代）。CLI Agent 快速出图，MCP execute 精细控制，browser 网页转设计。用户提到 Pencil/pen.dev、生成 .pen、Figma、Figma MCP、墨刀、MockingBot、modao、页面/UI 设计、组件库、网页转设计、HTML 原型、Axure、.rp、RP/1 或 zee-rp 时应使用此 skill。
+version: 5.8.0
+description: 页面设计 Skill，支持 pen.dev（原 Pencil）、Axure 与 Figma。可创建/修改 .pen、管理组件库、生成可交互 HTML 原型；也可经 zee-rp 的 CLI/MCP 生成和修改可在 Axure RP 中继续编辑的原生 .rp；或通过 Figma Remote MCP 读取/创建云端设计（写操作需 Full/Dev 席位，只读席位自动降级）。进入设计前先检查 PRD.md、标准控件库与设计规范（design.md、tokens.json、variables.css、UI Design.pen/rp/html 或 Figma 文件），已有资产强制复用，缺失则询问或建默认并标注「默认值待确认」。随后确认产出形态：「原生设计文件 + 可交互 HTML」或「仅 HTML」；选择原生后再由本 Skill 询问 Pen / Axure / Figma / 墨刀 Modao（OpenDesign planned，当前禁用）。（仅 HTML 跳过原生工具环境校验，但保留 PRD/控件库/设计规范/组件库流程）。生成 HTML 原型时首次询问外壳变体（A 顶部导航 / B 三栏标注评审 / C 直出）并记住选择，后续默认沿用直到用户明确更换；配色与字体由项目令牌区按项目前端/UI 规范注入，不绑定视觉预设。Axure 子技能进入前先告知 zee-rp 第三方工具风险，默认 CLI 模式不接管鼠标/键盘，原生验收需逐项目开启 gui-acceptance；墨刀子技能经官方生成型 MCP 异步产出单文件 HTML（continue_task 迭代）。CLI Agent 快速出图，MCP execute 精细控制，browser 网页转设计。用户提到 Pencil/pen.dev、生成 .pen、Figma、Figma MCP、墨刀、MockingBot、modao、页面/UI 设计、组件库、网页转设计、HTML 原型、Axure、.rp、RP/1 或 zee-rp 时应使用此 skill。HTML 原型交付后，可按用户确认经本机已授权连接器发布或更新到飞书（妙搭应用 + 云盘存档双轨）或腾讯文档 AIPage。
 author: AI Agent Team
 created: 2026-03-31
-updated: 2026-11-13
+updated: 2026-12-18
 tags:
   - design
   - ui
@@ -23,6 +23,7 @@ tags:
   - component-library
   - interactive-prototype
   - browser-import
+  - cloud-publishing
 triggers:
   - 设计页面
   - 创建 UI
@@ -44,6 +45,9 @@ triggers:
   - 生成可交互原型
   - 导出 HTML 原型
   - 交互原型
+  - 原型上云
+  - 发布原型到飞书
+  - 发布原型到腾讯文档
   - 网页转设计
   - 参考某个网站设计
 ---
@@ -251,6 +255,7 @@ T8 不传 `adapter`；由本 Skill 在原生工具步骤中询问并填入。Fig
 | 覆盖已有文件 | 原路径、备份或新文件名；默认不覆盖 |
 | 接管 GUI（仅 Axure `gui-acceptance`） | 应用与版本、目标文件、会执行的点击/输入/保存/关闭；`cli` 模式不触发 |
 | 删除/移动资产 | 文件、引用次数、可恢复方式 |
+| 云端发布 / 更新 | 平台、目标目录、对象名、新建还是更新；覆盖已有线上对象前必须确认 |
 | 最终交付 | 输出文件、目标版本、验证层级、已知限制 |
 
 **交付前自检（缺一不可）**：
@@ -261,6 +266,7 @@ T8 不传 `adapter`；由本 Skill 在原生工具步骤中询问并填入。Fig
 □ 结构校验通过（.pen problems / .rp 三零 / HTML 自检）
 □ 交互或预览证据已记录，未把结构通过说成预览通过
 □ 交付说明包含验证层级、已知限制、下一步
+□ HTML 交付时已询问云端发布（用户拒绝则不再追问）；已发布时回执与 publishRecords 一致，未包含凭据
 ```
 
 ---
@@ -564,6 +570,34 @@ Get(pageId, n => /^btn-|^input-|^select-/.test(n.name) && !n.context && Update(n
 
 完整实现（水滴 SVG、拖拽、连线、localStorage）见 [prototype-generation.md](references/prototype-generation.md)。
 
+
+---
+
+## 9.5 步骤 9：原型 HTML 云端发布（可选，交付时询问）
+
+**触发**：任一模式产出可交互 HTML 原型、通过 HTML 交付自检后，在交付检查点询问是否发布（默认不发布）。用户拒绝或取消 → 不写云端。**完整规范见 [cloud-publishing.md](references/cloud-publishing.md)**。
+
+**连接器**：复用本机已授权的连接器——飞书用 `lark-cli` 的 `--as user` 身份（`lark-cli auth status --json --verify` → user ready，需 `drive` + `apps` 域）；腾讯文档用当前客户端的腾讯文档连接器。缺连接器 / 未授权 / 只有 bot → 说明并给出 Plugins 或授权指引，不静默换平台、不猜工具名。
+
+**平台与目录**：
+- 每次问平台：飞书 / 腾讯文档 / 两端都发。
+- 目录只能用连接器接口列出的已授权**云盘 / 首页文件夹**：飞书 `drive files list --as user [--folder-token <t>] --json`（取 `type=folder` 的 `token`）；腾讯文档 `manage.folder_list`（取 `is_folder=true`）。用户逐层选择，回显「名称 + token」确认后才上传。
+- 只支持云盘 / 首页文件夹，不含知识库 / 知识空间；不猜 ID、不按文本路径搜、不让用户手填 token。
+
+**飞书 = 双轨**（新建时两个 target 写同一条记录）：
+1. `node scripts/cloud-publish.mjs stage --html <主 HTML> --out-dir <临时目录>` → 复制为 `index.html`（不改源文件；单 HTML ≤10MB）。
+2. 妙搭：`lark-cli apps +create --as user --app-type html` → `apps +html-publish --app-id` → 轮询 `apps +release-get` 至 `status=finished` → `data.online_url`（可交互主链接）。
+3. 云盘存档：`lark-cli drive +upload --as user --file <相对路径> --folder-token <t> --name "<名称>.html"` → `file_token` / `url` / `version`（目录存档；刷新可能丢状态，回执须说明）。
+4. 权限保持平台默认（不调 `access-scope-set`）；超限 / 命中凭据文件 / 发布失败 → 停止报告，不加 `--allow-sensitive`。
+
+**腾讯文档**：`aipage_pack.js` → `manage.pre_import` → PUT → `manage.async_import` → 轮询 `manage.import_progress` 到 100 → `manage.move_file` 移到所选首页文件夹 → `preview_url` 验证 → 记录 `file_id` / `file_url`。连接器断开时阻塞并提示；该链路 2026-12-18 尚未真机实测，标「待实测」。
+
+**新建还是更新**：项目已有 `publishRecords` 时，**每次都必须问**「新建一份 / 更新已有发布」，不得默认沿用。更新从本项目 `publishRecords` 选一条记录，复用 remoteId：妙搭同 `app_id` 再发布、云盘同 `file_token` 覆盖、腾讯文档同 `file_id` 走 `aicanvas.reimport_page`（不要走 async_import）；更新后链接不变。
+
+**记录**：`node scripts/cloud-publish.mjs records add|update|list --project-root <dir>` 维护 `.prototype-designer.json` 的 `publishRecords`（字段与示例见 cloud-publishing.md）；不存 Token / Cookie / 密钥。
+
+**回执**：逐平台 / 载体写清新建或更新、URL（区分可交互主链接与云盘存档）、部分成功 / 失败项、默认权限未改与已知限制。
+
 ---
 
 ## 10. 便签控件
@@ -628,6 +662,7 @@ noteId = Insert(pageId,{type:"note",name:"功能说明",content:"这是便签内
 | [adapters/pen/references/mcp-tools.md](adapters/pen/references/mcp-tools.md) | 五大 MCP 工具完整参数（含 browser / CDP） |
 | [references/prototype-generation.md](references/prototype-generation.md) | 可交互原型 HTML 实现（.pen / HTML / Axure / Figma 四来源；按样式选择外壳） |
 | [references/prototype-styles.md](references/prototype-styles.md) | HTML 原型外壳变体 A/B/C：首次询问、项目级记忆、项目令牌区与应用规则 |
+| [references/cloud-publishing.md](references/cloud-publishing.md) | 原型 HTML 云端发布与更新：飞书双轨 / 腾讯文档 AIPage、目录选择、发布记录与更新 |
 | [references/html-only-mode.md](references/html-only-mode.md) | 仅 HTML 模式：设计规范、HTML 组件库、页面片段与组装 |
 | [adapters/axure/SKILL.md](adapters/axure/SKILL.md) | Axure 适配器：范围、执行顺序、验收层级、失败回退与 GUI 边界 |
 | [adapters/axure/references/axure-mode.md](adapters/axure/references/axure-mode.md) | Axure 完整参考：zee-rp 环境、CLI 优先模式、RP/1、原生 `.rp` 读写、截图转布局、MCP 与证据边界 |
@@ -651,9 +686,10 @@ noteId = Insert(pageId,{type:"note",name:"功能说明",content:"这是便签内
 
 ## 版本信息
 
-- **Skill**: 5.7.0
-- **对齐**: pen.dev CLI 0.3.16（schema 2.22）/ Pen.app 1.2.5+ / zee-rp 0.2.0（RP9/RP11）/ Figma Remote MCP / 墨刀生成型 MCP
-- **更新**: 2026-11-13
+- **Skill**: 5.8.0
+- **对齐**: pen.dev CLI 0.3.16（schema 2.22）/ Pen.app 1.2.5+ / zee-rp 0.2.0（RP9/RP11）/ Figma Remote MCP / 墨刀生成型 MCP / 飞书 lark-cli 1.0.100（apps + html-publish）/ 腾讯文档连接器（AIPage，待实测）
+- **更新**: 2026-12-18
+- **v5.8.0**: 新增 §9.5 原型 HTML 云端发布：交付时按用户确认经本机连接器发布到飞书（妙搭应用 + 云盘存档双轨）或腾讯文档 AIPage；连接器接口列目录供用户逐层选择；`publishRecords` 项目级记录；每次询问新建或更新，妙搭同 app_id / 云盘同 file_token / 腾讯文档同 file_id（reimport_page）原地更新、链接不变；附 `references/cloud-publishing.md` 与 `scripts/cloud-publish.mjs`
 - **v5.7.0**: 对齐 pen.dev CLI 0.3.16（2026-11-12）：`Generate` 参数顺序反转（type 第一位）并新增 `vectorize-image` / `remove-background` / `replace-background` 与配额挂起（`pencil://deferred-generation/` 禁重试）机制；schema 2.22 同步——移除 `prompt`/`context` 节点、新增 `browser` 节点、`note` 新增 `color`、image fill `mode` 改 `cover|contain|stretch`、shadow 移除 `spread`、新增 `shader` effect；组件库支持内置 `pencil:shadcn.lib.pen` 与 interactive `import_library`/`list_libraries`；新增 `--tasks` 官方批处理、`--verbose-mcp`/`--max-failed-calls` 排障参数；`Export` 新增 `svg` 格式；官方推荐 agent 用 `pen interactive` 模式；便签支持 `color` 背景后更新便签样式指引
 - **v5.6.0**: 新增客户端能力探测：无本地 shell / 持久文件系统 / 原生 MCP（如 ChatGPT 网页版与临时沙箱）时自动降级为「仅 HTML」模式；接受用户粘贴的 PRD / 设计规范，只输出单文件自包含 HTML，不写 `components.json`、不尝试 Pen/Axure/Figma/墨刀、不引导 `skillhub login`
 - **v5.5.0**: Axure 适配器新增执行模式：默认 `cli`（纯文件，不启动 Axure、不发 System Events / CGEvent、不写剪贴板、不抢焦点）；`gui-acceptance` 需逐项目显式授权；新增 RP9/RP11 [版本差异矩阵](adapters/axure/references/version-matrix.md)；preflight 支持 `--mode cli|gui`；生成/修改后追加 `version-lint`
