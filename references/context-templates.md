@@ -103,7 +103,7 @@ context 是每个交互型节点上的不可见元数据，存储交互行为、
 4. 将模板填充后写入节点 `context` 属性
 5. 无明确规格的写入默认行为
 6. 批量 `U(nodeId,{context:"..."})` 一次性写入
-7. `batch_get` 验证所有 context 已写入
+7. 用 `Get` 验证所有 context 已写入（如 `Get(n => /^btn-|^input-|^select-/.test(n.name) && Print(n.name, n.context))`）
 
 **验证清单**:
 
@@ -129,12 +129,12 @@ context 是每个交互型节点上的不可见元数据，存储交互行为、
 
 ---
 
-## Interactive Shell 写入示例
+## MCP Interactive 写入示例（execute）
 
-```
-# 创建节点时附带 context
-batch_design({ operations: 'btn=I(formArea,{type:"ref",ref:"btn-primary",context:"{\"trigger\":\"click\",\"action\":\"submit\",\"loading\":true}"})' })
+```javascript
+// execute 内创建节点时附带 context
+btnId = Insert(formArea, {type:"ref",ref:"btn-primary",name:"btn-submit",context:"{\"trigger\":\"click\",\"action\":\"submit\",\"loading\":true}"})
 
-# 批量更新已有节点
-batch_design({ operations: 'U(btnCancel,{context:"{\"trigger\":\"click\",\"action\":\"navigate\",\"target\":\"/login\"}"})' })
+// execute 内批量更新已有节点
+Update(btnCancel, {context:"{\"trigger\":\"click\",\"action\":\"navigate\",\"target\":\"/login\"}"})
 ```

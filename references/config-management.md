@@ -232,11 +232,7 @@ snippetIds = config.components.filter(c => c.source === 'html').map(c => c.snipp
 
 ```javascript
 // source = html：解析 template[data-component]，与 snippetId 列表比对
-reusableNodes = batch_get({
-  filePath: "控件库.pen",
-  patterns: [{ reusable: true }],
-  readDepth: 1, searchDepth: 3
-})
+reusableNodes = Get(n => n.reusable ? n : undefined)   // execute 内
 registeredIds = config.components.map(comp => comp.nodeId)
 unregisteredNodes = reusableNodes.filter(node => !registeredIds.includes(node.id))
 ```
@@ -277,7 +273,7 @@ Figma：不扫描普通图层，只对比已发布组件 / library 组件；未�
 | 场景 | 处理 |
 |------|------|
 | .pen 文件被锁定 | 等待 2 秒后重试；3 次仍锁定 → 提示用户关闭其他程序 |
-| batch_design 部分失败 | 提取失败项，修复后仅重试失败操作 |
+| execute 部分失败 | 读取返回的 edits / editId，修复后仅重试失败操作（不重发整个 snippet） |
 | 磁盘空间不足 | 提示用户检查磁盘，清理后重试 |
 | save() 持久化失败 | 检查文件路径权限和磁盘状态 |
 
