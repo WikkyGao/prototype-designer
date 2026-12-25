@@ -3,11 +3,11 @@ name: prototype-designer
 slug: prototype-designer
 displayName: prototype-designer
 
-version: 5.8.0
+version: 5.9.0
 description: 页面设计 Skill，支持 pen.dev（原 Pencil）、Axure 与 Figma。可创建/修改 .pen、管理组件库、生成可交互 HTML 原型；也可经 zee-rp 的 CLI/MCP 生成和修改可在 Axure RP 中继续编辑的原生 .rp；或通过 Figma Remote MCP 读取/创建云端设计（写操作需 Full/Dev 席位，只读席位自动降级）。进入设计前先检查 PRD.md、标准控件库与设计规范（design.md、tokens.json、variables.css、UI Design.pen/rp/html 或 Figma 文件），已有资产强制复用，缺失则询问或建默认并标注「默认值待确认」。随后确认产出形态：「原生设计文件 + 可交互 HTML」或「仅 HTML」；选择原生后再由本 Skill 询问 Pen / Axure / Figma / 墨刀 Modao（OpenDesign planned，当前禁用）。（仅 HTML 跳过原生工具环境校验，但保留 PRD/控件库/设计规范/组件库流程）。生成 HTML 原型时首次询问外壳变体（A 顶部导航 / B 三栏标注评审 / C 直出）并记住选择，后续默认沿用直到用户明确更换；配色与字体由项目令牌区按项目前端/UI 规范注入，不绑定视觉预设。Axure 子技能进入前先告知 zee-rp 第三方工具风险，默认 CLI 模式不接管鼠标/键盘，原生验收需逐项目开启 gui-acceptance；墨刀子技能经官方生成型 MCP 异步产出单文件 HTML（continue_task 迭代）。CLI Agent 快速出图，MCP execute 精细控制，browser 网页转设计。用户提到 Pencil/pen.dev、生成 .pen、Figma、Figma MCP、墨刀、MockingBot、modao、页面/UI 设计、组件库、网页转设计、HTML 原型、Axure、.rp、RP/1 或 zee-rp 时应使用此 skill。HTML 原型交付后，可按用户确认经本机已授权连接器发布或更新到飞书（妙搭应用 + 云盘存档双轨）或腾讯文档 AIPage。
 author: AI Agent Team
 created: 2026-03-31
-updated: 2026-12-18
+updated: 2026-12-25
 tags: [design, ui, pencil, pen-dev, axure, zee-rp, figma, figma-mcp, cli, mcp, page-design, component-library, interactive-prototype, browser-import, cloud-publishing]
 triggers: [设计页面, 创建 UI, 生成 .pen 文件, Pencil 设计, pen.dev 设计, Axure 设计, 墨刀设计, 墨刀原型, MockingBot, 生成 .rp, RP/1, zee-rp, Figma 设计, Figma MCP, 界面设计, 页面布局, 组件库管理, 生成可交互原型, 导出 HTML 原型, 交互原型, 原型上云, 发布原型到飞书, 发布原型到腾讯文档, 网页转设计, 参考某个网站设计]
 ---
@@ -334,6 +334,7 @@ browser({ action:"cdp", method:"Runtime.evaluate", params:{expression:"document.
 
 ## 版本信息
 
-- **Skill**: 5.8.0 ｜ **更新**: 2026-12-18 ｜ **对齐**: pen.dev CLI 0.3.16（schema 2.22）/ Pen.app 1.2.5+ / zee-rp 0.2.0（RP9/RP11）/ Figma Remote MCP / 墨刀生成型 MCP / 飞书 lark-cli 1.0.100（apps + html-publish）/ 腾讯文档连接器（AIPage，待实测）
+- **Skill**: 5.9.0 ｜ **更新**: 2026-12-25 ｜ **对齐**: pen.dev CLI 0.3.16（schema 2.22）/ Pen.app 1.2.5+ / zee-rp 0.2.0（RP9/RP11）/ Figma Remote MCP / 墨刀生成型 MCP / 飞书 lark-cli 1.0.100（apps + html-publish）/ 腾讯文档连接器（AIPage，待实测）
+- **v5.9.0**: 精简 SKILL.md 至 339 行（原 704 行）：合并重复章节与工具速查，删去口号式说明与过期版本历史，强规则统一收口为 §0.6.1 G1–G16 正反例表；references/html-only-mode.md 按外壳变体 A/B/C 与项目令牌模型重写，prototype-generation.md 等清理过期视觉预设与旧工具示例并同步 shellVariant / execute API 表述；不改变技能定位与功能范围
 - **v5.8.0**: 新增 §9.5 原型 HTML 云端发布：交付时按用户确认经本机连接器发布到飞书（妙搭应用 + 云盘存档双轨）或腾讯文档 AIPage；连接器接口列目录供用户逐层选择；`publishRecords` 项目级记录；每次询问新建或更新，妙搭同 app_id / 云盘同 file_token / 腾讯文档同 file_id（reimport_page）原地更新、链接不变；附 `references/cloud-publishing.md` 与 `scripts/cloud-publish.mjs`
 - 历史版本（v4.3.0–v5.7.0）见 README.md 与 git 记录。

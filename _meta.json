@@ -1,7 +1,7 @@
 {
   "name": "prototype-designer",
   "display_name": "页面设计技能（pen.dev / Axure / Figma；OpenDesign planned）",
-  "version": "5.8.0",
+  "version": "5.9.0",
   "description": "页面设计编排 Skill，采用编排层 + 适配器架构。支持 pen.dev、Axure、Figma 与墨刀（Modao）：进入设计前检查 PRD、标准控件库与设计规范，再确认产出形态「原生设计文件 + HTML」或「仅 HTML」；原生工具由本 Skill 询问 Pen / Axure / Figma（OpenDesign 为 planned 占位，当前禁用）。Pen/Axure/Figma 的完整细节分别位于 adapters/pen、adapters/axure 与 adapters/figma；Axure 子技能进入前先告知 zee-rp 第三方工具风险；默认 CLI 模式不接管鼠标/键盘，仅在逐项目开启 gui-acceptance 并确认后才操作 Axure GUI。生成 HTML 原型时首次询问外壳变体（A 顶部导航 / B 三栏标注评审 / C 直出）并写入项目级配置，后续默认沿用直到用户明确更换；配色与字体由项目令牌区按项目前端/UI 规范注入，不绑定视觉预设。原型输出携带 #prototype-manifest + data-page/data-route/data-context，便于原型转前端解析。 HTML 原型交付后可按用户确认经本机已授权连接器发布/更新到飞书（妙搭应用 + 云盘存档双轨）或腾讯文档 AIPage：目录由连接器接口列出供用户选择，项目级 publishRecords 支持原地更新且保持链接不变。",
   "description_en": "Page design orchestration skill with an orchestrator + adapter architecture. Supports pen.dev, Axure, Figma and Modao (MockingBot): checks PRD, component library and design spec, then confirms native + HTML or HTML-only; the native tool is chosen here (Pen / Axure / Figma, with OpenDesign planned and disabled). Adapter details live in adapters/pen, adapters/axure and adapters/figma; the Axure adapter discloses third-party zee-rp tool risk before any work; its default CLI mode never takes over mouse or keyboard, and GUI access requires per-project opt-in and confirmation. HTML prototypes ask for a shell variant once (A top-nav / B three-column annotate / C direct), remember it in project config, and apply it until explicitly changed; all visuals are driven by project tokens instead of bundled presets. After HTML delivery, the user may publish or update the prototype through local authorised connectors to Feishu (Miaoda HTML app + Drive archive) or Tencent Docs AIPage: connector APIs list directories for the user to choose, and project-level publishRecords supports in-place updates that keep the same URL.",
   "author": {
@@ -162,6 +162,15 @@
     "跨客户端连接器探测与授权前检：未连接或未授权明确提示，不静默降级"
   ],
   "changelog": [
+    {
+      "version": "5.9.0",
+      "date": "2026-12-25",
+      "changes": [
+        "精简 SKILL.md 至 339 行（原 704 行）：合并重复章节与工具速查，强规则统一收口为 §0.6.1 G1–G16 正反例表",
+        "references/html-only-mode.md 按外壳变体 A/B/C 与项目令牌模型重写；prototype-generation.md、config-management.md、context-templates.md、design-contract.md 清理过期视觉预设与旧工具示例",
+        "同步对齐 shellVariant、execute API 与云端发布门禁表述；不改变技能定位与功能范围"
+      ]
+    },
     {
       "version": "5.8.0",
       "date": "2026-12-18",

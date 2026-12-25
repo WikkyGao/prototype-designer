@@ -2,7 +2,7 @@
 
 页面设计 Skill，支持 Codex、Claude Code 及通用 Agent；ChatGPT 网页版/沙箱可降级为仅 HTML 模式。pen.dev 链路用 CLI Agent 快速出图、MCP `execute` 精细控制；Axure 链路经 zee-rp 的 CLI/MCP 生成可继续在 Axure RP 中编辑的原生 `.rp`；Figma 链路经 Remote MCP 读写云端设计；配置文件管理组件库。
 
-> **重要**：Pencil 已正式更名为 **pen.dev**。命令 `pencil` → `pen`，npm 包 `@pencil.dev/cli` → `@pen.dev/cli`，环境变量 `PENCIL_*` → `PEN_*`。本 Skill v5.8.0 已对齐 pen.dev CLI **0.3.16**（schema 2.22：`Generate` 参数顺序反转、`prompt`/`context` 节点移除、新增 `browser` 节点、内置 `pencil:shadcn.lib.pen` 组件库）、Pen.app 1.2.5+、zee-rp 0.2.0、Figma Remote MCP 与墨刀生成型 MCP；HTML 原型外壳分 A / B / C 三种变体（首次询问 + 项目级记忆），视觉由项目令牌区按项目规范注入；Axure 子技能前置 zee-rp 第三方工具风险告知，默认 CLI 模式不接管鼠标/键盘，原生验收需逐项目开启 `gui-acceptance`。zee-rp 是独立实验性项目，不是 Axure 官方产品。 v5.8.0 起，HTML 原型交付后可经本机已授权连接器发布 / 更新到飞书（妙搭应用 + 云盘存档双轨）或腾讯文档 AIPage。
+> **重要**：Pencil 已正式更名为 **pen.dev**。命令 `pencil` → `pen`，npm 包 `@pencil.dev/cli` → `@pen.dev/cli`，环境变量 `PENCIL_*` → `PEN_*`。本 Skill v5.9.0 已对齐 pen.dev CLI **0.3.16**（schema 2.22：`Generate` 参数顺序反转、`prompt`/`context` 节点移除、新增 `browser` 节点、内置 `pencil:shadcn.lib.pen` 组件库）、Pen.app 1.2.5+、zee-rp 0.2.0、Figma Remote MCP 与墨刀生成型 MCP；HTML 原型外壳分 A / B / C 三种变体（首次询问 + 项目级记忆），视觉由项目令牌区按项目规范注入；Axure 子技能前置 zee-rp 第三方工具风险告知，默认 CLI 模式不接管鼠标/键盘，原生验收需逐项目开启 `gui-acceptance`。zee-rp 是独立实验性项目，不是 Axure 官方产品。 v5.8.0 起，HTML 原型交付后可经本机已授权连接器发布 / 更新到飞书（妙搭应用 + 云盘存档双轨）或腾讯文档 AIPage。
 
 ## 🗺️ Skill 全流程
 
@@ -241,11 +241,17 @@ Agent 会根据以下标准自动判断一个元素是否应该成为可复用�
 
 ## 版本
 
-- 版本号: 5.8.0
+- 版本号: 5.9.0
 - 创建日期: 2026-03-31
-- 更新日期: 2026-12-18
+- 更新日期: 2026-12-25
 
 ## 更新日志
+
+### v5.9.0 (2026-12-25)
+
+- 🧹 精简 `SKILL.md` 至 339 行（原 704 行）：合并重复章节与工具速查，删去口号式说明与过期版本历史
+- 🛡️ 强规则统一收口为 §0.6.1 G1–G16 正反例表，其他章节只引用编号
+- 📚 `references/html-only-mode.md` 按外壳变体 A/B/C 与项目令牌模型重写；`prototype-generation.md` 等清理过期视觉预设与旧工具示例，对齐 `shellVariant` 与 `execute` API
 
 ### v5.8.0 (2026-12-18)
 
